@@ -17,7 +17,7 @@ D = `design.md`. Issue #69. Build con `CARGO_BUILD_JOBS` ≤ 4 e `CARGO_PROFILE_
 
 ## 4. Verifica
 
-- [ ] 4.1 `make test` in locale, lint UI a parte, `make test-linux` in Docker
+- [x] 4.1 `make test` in locale, lint UI a parte, `make test-linux` in Docker
 - [ ] 4.2 Prova sull'app reale (per l'utente): in Persone selezionare alcuni volti di una persona, aggiungerli a un catalogo nuovo, controllarne il conteggio nella Libreria e annullare
 
 ## Workflow follow-up
