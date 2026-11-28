@@ -169,6 +169,7 @@ describe("FaceGrid Seleziona tutto", () => {
     commandsMock.faceSelectionMedia.mockResolvedValue({
       present: [1, 2, 300],
       missing: ["D:/x/assente.jpg"],
+      missingIds: [301],
     });
     commandsMock.openWith.mockResolvedValue({ opened: 3, needsConfirmation: false });
     renderGrid();

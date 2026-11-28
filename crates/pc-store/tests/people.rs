@@ -1555,6 +1555,8 @@ fn face_selection_media_dedupes_photos_and_splits_missing() {
     let sel = people::face_selection_media(&c, &scope, base.max_id, &[], &m).unwrap();
     assert_eq!(sel.present, vec![1, 2, 4]);
     assert_eq!(sel.missing, vec!["t3.jpg".to_string()]);
+    // Gli id delle mancanti servono ad "Aggiungi a catalogo…": anche la foto 3 ci entra.
+    assert_eq!(sel.missing_ids, vec![3]);
     // Le eccezioni tolgono la foto 4 (unico volto) ma non la 1 (resta un volto).
     let f4 = people::records(&c, Some(4)).unwrap()[0].id;
     let f1 = people::records(&c, Some(1)).unwrap()[0].id;

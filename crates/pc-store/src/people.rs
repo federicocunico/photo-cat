@@ -1345,7 +1345,8 @@ pub fn face_selection_ids(
 
 /// Foto distinte dei volti selezionati "per filtro" (stesso insieme di `face_selection_ids`),
 /// divise tra presenti sul disco e mancanti: servono a "Apri con" e "Mostra nella cartella"
-/// anche sui volti non ancora caricati nella griglia.
+/// anche sui volti non ancora caricati nella griglia, e ad "Aggiungi a catalogo…", che
+/// usa anche gli id delle mancanti.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 #[serde(rename_all = "camelCase")]
@@ -1354,6 +1355,8 @@ pub struct FaceSelectionMedia {
     pub present: Vec<i64>,
     /// Percorsi delle foto segnate come mancanti.
     pub missing: Vec<String>,
+    /// Id delle foto mancanti, nello stesso ordine di `missing`.
+    pub missing_ids: Vec<i64>,
 }
 
 pub fn face_selection_media(
@@ -1376,6 +1379,7 @@ pub fn face_selection_media(
     while let Some(r) = rows.next()? {
         if r.get::<_, bool>(2)? {
             out.missing.push(r.get(1)?);
+            out.missing_ids.push(r.get(0)?);
         } else {
             out.present.push(r.get(0)?);
         }
