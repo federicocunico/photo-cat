@@ -1280,13 +1280,16 @@ export type FaceScope = { kind: "group"; group: number } | { kind: "singles" } |
 /**
  *  Foto distinte dei volti selezionati "per filtro" (stesso insieme di `face_selection_ids`),
  *  divise tra presenti sul disco e mancanti: servono a "Apri con" e "Mostra nella cartella"
- *  anche sui volti non ancora caricati nella griglia.
+ *  anche sui volti non ancora caricati nella griglia, e ad "Aggiungi a catalogo…", che
+ *  usa anche gli id delle mancanti.
  */
 export type FaceSelectionMedia = {
 	/**  Id delle foto presenti, nell'ordine del primo volto di ciascuna. */
 	present: number[],
 	/**  Percorsi delle foto segnate come mancanti. */
 	missing: string[],
+	/**  Id delle foto mancanti, nello stesso ordine di `missing`. */
+	missingIds: number[],
 };
 
 /**  Ordinamento dei volti in `group_faces`. */

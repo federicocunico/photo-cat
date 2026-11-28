@@ -271,7 +271,7 @@ export const commandsMock = {
   ),
   faceSelectionMedia: vi.fn<
     (scope: FaceScope, maxId: number, except: number[]) => Promise<FaceSelectionMedia>
-  >(async () => ({ present: [], missing: [] })),
+  >(async () => ({ present: [], missing: [], missingIds: [] })),
   locateFace: vi.fn<(request: LocateFaceRequest) => Promise<LocatedFace>>(),
   personFaces: vi.fn(async () => []),
   correctPerson: vi.fn(async () => null),

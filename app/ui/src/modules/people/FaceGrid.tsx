@@ -54,6 +54,8 @@ import { Spinner } from "../../components/feedback/Spinner";
 import type { GroupListTarget } from "./GroupList";
 import { FaceViewer } from "./FaceViewer";
 import { distinctByMedia, useFacePhotoActions } from "./useFacePhotoActions";
+import { AddToCatalogDialog } from "../library/AddToCatalogDialog";
+import { useAddToCatalog } from "../library/useAddToCatalog";
 
 const PAGE = 80;
 const GAP = 10;
@@ -127,6 +129,9 @@ export const FaceGrid = forwardRef<
   // Volto su cui si è aperto il menu contestuale e visore aperto (volti e posizione).
   const [menuFace, setMenuFace] = useState<number | null>(null);
   const [viewer, setViewer] = useState<{ faces: FaceView[]; index: number } | null>(null);
+  // Foto da aggiungere a un catalogo, mentre è aperta la scelta del catalogo.
+  const [catalogPhotos, setCatalogPhotos] = useState<number[] | null>(null);
+  const addToCatalog = useAddToCatalog();
 
   useEffect(() => {
     setFocusedFace(null);
@@ -340,6 +345,27 @@ export const FaceGrid = forwardRef<
     }
   };
 
+  /**
+   * Foto distinte dei volti (people-add-to-catalog D2): dai volti indicati o selezionati e
+   * caricati, oppure dal backend per una selezione per filtro, mancanti sul disco comprese.
+   */
+  const resolveMediaIds = async (faces?: FaceView[]): Promise<number[]> => {
+    if (!faces && selection.mode === "filter") {
+      const media = await commands.faceSelectionMedia(selection.filter, selection.maxId, [
+        ...selection.except,
+      ]);
+      return [...media.present, ...media.missingIds];
+    }
+    return distinctByMedia(faces ?? items.filter((i) => sel.has(i.id))).map((f) => f.mediaId);
+  };
+  /** "Aggiungi a catalogo…": risolve le foto, poi apre la scelta del catalogo. */
+  const openAddToCatalog = (faces?: FaceView[]) =>
+    void resolveMediaIds(faces)
+      .then((ids) => {
+        if (ids.length) setCatalogPhotos(ids);
+      })
+      .catch((e) => setError((e as { detail?: string }).detail ?? String(e)));
+
   const reject = (gid: number, explicit?: number[]) =>
     correct(
       (ids) => [{ action: "reject", person: gid, faces: ids }],
@@ -436,6 +462,10 @@ export const FaceGrid = forwardRef<
       {
         label: t("externalApps.reveal"),
         onSelect: () => void openTargets({ kind: "reveal" }),
+      },
+      {
+        label: t("faceMenu.addToCatalog"),
+        onSelect: () => openAddToCatalog(inSel ? undefined : faces),
       },
       { kind: "separator" },
     ];
@@ -553,6 +583,12 @@ export const FaceGrid = forwardRef<
           },
         ]
       : []),
+    {
+      id: "addToCatalog",
+      label: t("faceMenu.addToCatalog"),
+      menuOnly: true,
+      onSelect: () => openAddToCatalog(),
+    },
     {
       id: "remove",
       label: t("people.removeFaces"),
@@ -781,6 +817,16 @@ export const FaceGrid = forwardRef<
           index={viewer.index}
           onIndex={(index) => setViewer({ ...viewer, index })}
           onClose={() => setViewer(null)}
+        />
+      )}
+
+      {catalogPhotos && (
+        <AddToCatalogDialog
+          count={catalogPhotos.length}
+          onPick={(catalog, name) =>
+            addToCatalog({ kind: "ids", ids: catalogPhotos }, catalogPhotos.length, catalog, name)
+          }
+          onClose={() => setCatalogPhotos(null)}
         />
       )}
 

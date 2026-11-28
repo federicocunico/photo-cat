@@ -14,8 +14,7 @@ import {
   type Target,
 } from "../../lib/ipc";
 import { PlaceField } from "./PlaceEditor";
-import { Button, Dialog, FormField, SearchPicker } from "../../components/ui";
-import { notifyError } from "../../store/toasts";
+import { SearchPicker } from "../../components/ui";
 
 import { useLibrary } from "../../store/library";
 import { openReprocessFor } from "../ai/reprocess/openReprocess";
@@ -23,6 +22,8 @@ import { useCatalogAction } from "./useCatalogAction";
 import { Icon } from "../../components/icons";
 import { ManualDateDialog } from "./ManualDateDialog";
 import { commonManualDate } from "./manualDate";
+import { NEW_CATALOG, useCatalogChoice } from "./useCatalogChoice";
+import { NewCatalogDialog } from "./AddToCatalogDialog";
 import type { BulkAction, ColorTrait } from "../../bindings";
 import { fmtInt } from "../../lib/format";
 
@@ -64,11 +65,8 @@ export function GridContextMenu({
   const { t } = useTranslation();
   const filter = useLibrary((s) => s.filter);
   const catalogAction = useCatalogAction();
-  const catalogs = useQuery({
-    queryKey: ["catalogs"],
-    queryFn: commands.listCatalogs,
-    enabled: isTauri(),
-  });
+  const choice = useCatalogChoice();
+  const catalogs = choice.catalogs;
   const ref = useRef<HTMLDivElement>(null);
   const qc = useQueryClient();
   const [sub, setSub] = useState(false);
@@ -76,21 +74,10 @@ export function GridContextMenu({
   const [extra, setExtra] = useState<"rating" | "color" | null>(null);
   const [dating, setDating] = useState(false);
   const [naming, setNaming] = useState(false);
-  const [newName, setNewName] = useState("");
-  const [nameError, setNameError] = useState("");
   const namingRef = useRef(false);
   namingRef.current = naming;
   const datingRef = useRef(false);
   datingRef.current = dating;
-  const manual = (catalogs.data ?? [])
-    .map((c) => c.catalog)
-    .filter((c) => c.kind === "manual" && !c.system)
-    .sort((a, b) => a.name.localeCompare(b.name));
-  const NEW = "new";
-  const catalogOptions = [
-    ...manual.map((c) => ({ value: String(c.id), label: c.name })),
-    { value: NEW, label: t("selection.newCatalogMenu") },
-  ];
   // Data manuale comune dai dettagli già in cache (Inspector): il dialogo della data parte
   // da quella; senza dettagli parte vuoto (bulk-date-inspector D3).
   const commonDate =
@@ -174,20 +161,6 @@ export function GridContextMenu({
     if (catSub) ref.current?.querySelector<HTMLElement>("[data-catalog-sub] input")?.focus();
   }, [catSub]);
 
-  const createAndAdd = async () => {
-    const name = newName.trim();
-    if (!name) return;
-    try {
-      const id = await commands.saveCatalog(null, name, "manual", null);
-      await qc.invalidateQueries({ queryKey: ["catalogs"] });
-      onAddToCatalog(target, count, id, name);
-      onClose();
-    } catch (error) {
-      setNameError(String(error));
-      notifyError(error);
-    }
-  };
-
   return (
     <>
       <div
@@ -264,17 +237,15 @@ export function GridContextMenu({
             <SearchPicker
               label={t("selection.catalogSearch")}
               placeholder={t("selection.catalogSearch")}
-              options={catalogOptions}
+              options={choice.options}
               emptyLabel={t("selection.noCatalogs")}
               onPick={(value) => {
-                if (value === NEW) {
-                  setNewName("");
-                  setNameError("");
+                if (value === NEW_CATALOG) {
                   setNaming(true);
                   return;
                 }
                 const id = Number(value);
-                onAddToCatalog(target, count, id, manual.find((c) => c.id === id)?.name ?? "");
+                onAddToCatalog(target, count, id, choice.nameOf(id));
                 onClose();
               }}
             />
@@ -510,41 +481,16 @@ export function GridContextMenu({
           onBulk?.(target, { action: "set_manual_date", value, precision }, count)
         }
       />
-      <Dialog
-        open={naming}
-        onOpenChange={(o) => {
-          if (!o) onClose();
-        }}
-        title={t("selection.newCatalogTitle")}
-        width={380}
-        footer={
-          <>
-            <Button onClick={onClose}>{t("common.cancel")}</Button>
-            <Button variant="primary" disabled={!newName.trim()} onClick={createAndAdd}>
-              {t("selection.newCatalogCreateBtn")}
-            </Button>
-          </>
-        }
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void createAndAdd();
+      {naming && (
+        <NewCatalogDialog
+          open
+          onCancel={onClose}
+          onCreated={(id, name) => {
+            onAddToCatalog(target, count, id, name);
+            onClose();
           }}
-        >
-          <FormField label={t("selection.newCatalogName")} error={nameError || undefined}>
-            <input
-              className="field"
-              autoFocus
-              value={newName}
-              onChange={(e) => {
-                setNewName(e.target.value);
-                setNameError("");
-              }}
-            />
-          </FormField>
-        </form>
-      </Dialog>
+        />
+      )}
     </>
   );
 }
