@@ -146,7 +146,7 @@ I dati dei volti (ritagli ed embedding, inclusi i volti di riferimento delle ide
 - **THEN** l'analisi non calcola embedding facciali ma continua a contare le persone presenti
 
 ### Requirement: Dal volto alla foto
-Il clic destro su un volto nella griglia di Persone SHALL aprire un menu che agisce sulla selezione corrente (o sul solo volto se non selezionato) con "Apri la foto", "Mostra in Libreria", "Apri con ▸" e "Mostra nella cartella", oltre alle azioni sui volti già disponibili. Il doppio clic e Invio su un volto SHALL aprire la foto nel visore. Il menu SHALL essere accessibile da tastiera.
+Il clic destro su un volto nella griglia di Persone SHALL aprire un menu che agisce sulla selezione corrente (o sul solo volto se non selezionato) con "Apri la foto", "Mostra in Libreria", "Apri con ▸", "Mostra nella cartella" e "Aggiungi a catalogo…", oltre alle azioni sui volti già disponibili; "Aggiungi a catalogo…" SHALL essere anche nella barra di selezione dei volti e aggiungere a un catalogo manuale, esistente o nuovo, le foto distinte dei volti, in modo annullabile. Il doppio clic e Invio su un volto SHALL aprire la foto nel visore. Il menu SHALL essere accessibile da tastiera.
 
 #### Scenario: Apri la foto
 - **WHEN** l'utente fa clic destro su un volto di "Giulia" e sceglie "Apri la foto"
@@ -167,6 +167,30 @@ Il clic destro su un volto nella griglia di Persone SHALL aprire un menu che agi
 #### Scenario: Foto mancante sul disco
 - **WHEN** la foto del volto è segnata mancante e l'utente sceglie "Apri con ▸"
 - **THEN** compare un avviso che il file non è disponibile, con il percorso, e nessuna applicazione viene avviata
+
+#### Scenario: Volti selezionati in un catalogo
+- **WHEN** l'utente seleziona 4 volti di 3 foto diverse, fa clic destro su uno di essi, sceglie "Aggiungi a catalogo…" e poi il catalogo manuale "Famiglia"
+- **THEN** le 3 foto, ciascuna una sola volta, sono nel catalogo "Famiglia" e l'avviso indica "3 foto aggiunte a «Famiglia»" con "Annulla operazione"
+
+#### Scenario: Tutti i volti di una persona
+- **WHEN** la persona "Giulia" ha 400 volti in 350 foto, la griglia ne ha caricati 120, l'utente preme Ctrl+A e sceglie "Aggiungi a catalogo…" dalla barra di selezione
+- **THEN** tutte le 350 foto sono aggiunte al catalogo scelto
+
+#### Scenario: Volto non selezionato
+- **WHEN** sono selezionati 5 volti e l'utente fa clic destro su un altro volto e sceglie "Aggiungi a catalogo…"
+- **THEN** al catalogo si aggiunge solo la foto del volto cliccato
+
+#### Scenario: Nuovo catalogo dai volti
+- **WHEN** l'utente sceglie "Aggiungi a catalogo…", poi "Nuovo catalogo…" e scrive "Praga 1976"
+- **THEN** il catalogo manuale "Praga 1976" viene creato e contiene le foto dei volti selezionati
+
+#### Scenario: Annulla l'aggiunta
+- **WHEN** subito dopo l'aggiunta l'utente sceglie "Annulla operazione"
+- **THEN** le foto aggiunte non sono più nel catalogo e quelle che c'erano già prima restano
+
+#### Scenario: Foto mancante aggiunta al catalogo
+- **WHEN** uno dei volti selezionati è di una foto segnata mancante sul disco e l'utente la aggiunge a un catalogo
+- **THEN** anche quella foto entra nel catalogo, come dalla Libreria
 
 ### Requirement: Ordinamento dei volti per data
 La griglia dei volti di una persona o di un gruppo SHALL poter essere ordinata per qualità (predefinito), per data di scatto dalla più vecchia o per data di scatto dalla più recente. Negli ordinamenti per data SHALL mostrare un'intestazione per anno con il numero di volti, e i volti senza data SHALL comparire in fondo sotto "Senza data". La scelta SHALL essere ricordata.
