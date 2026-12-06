@@ -7,6 +7,7 @@
     "resources": {
       "../../assets/runtime/win-x64/": null,
       "../../assets/native-sources/": null,
+      "../../assets/native-sources-macos/": "native-sources/",
       "../../assets/runtime/mac-arm64/": "runtime/"
     },
     "macOS": {

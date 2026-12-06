@@ -39,6 +39,10 @@ windows = { version = "0.62", features = [
     "Win32_UI_Shell_PropertiesSystem",
 ] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+# Trasporto PTP su USB per la fotocamera (libusb compilata dal sorgente).
+rusb = { version = "0.9", features = ["vendored"] }
+
 [features]
 specta = ["dep:specta", "pc-core/specta"]
 # Decodifica JPEG SIMD (richiede cmake e nasm): attiva nelle build di release Windows e macOS.

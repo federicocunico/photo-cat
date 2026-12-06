@@ -755,19 +755,16 @@ mod tests {
         let status = service.status();
         assert!(!status.available);
         assert_eq!(status.state, CameraState::Disconnected);
-        assert_eq!(
-            status.message.as_deref(),
-            Some("Disponibile solo su Windows")
-        );
+        assert_eq!(status.message.as_deref(), Some(UNAVAILABLE_MESSAGE));
         assert_eq!(service.cached_status(), status);
         for error in [
             service.presets().unwrap_err(),
             service.diagnostics().unwrap_err(),
             service.run_exclusive(|_| ()).unwrap_err(),
         ] {
-            assert_eq!(error.detail, "Disponibile solo su Windows");
+            assert_eq!(error.detail, UNAVAILABLE_MESSAGE);
         }
-        assert_eq!(status_error(&status).detail, "Disponibile solo su Windows");
+        assert_eq!(status_error(&status).detail, UNAVAILABLE_MESSAGE);
     }
 
     fn simulated() -> CameraService {
