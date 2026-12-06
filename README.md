@@ -49,7 +49,7 @@ Con più raccolte nella stessa schermata (in Persone: elenco dei gruppi e volti)
 - Rust stable ≥ 1.90 (`rustup`), con `rustfmt` e `clippy`
 - Node.js ≥ 20 e npm
 - Windows: Microsoft Edge WebView2 Runtime (preinstallato su Windows 11) e Build Tools di Visual Studio (C++)
-  - lo sviluppo dei RAF dalla fotocamera (modulo Varianti RAW) esiste solo su Windows; il resto del modulo funziona su ogni sistema
+  - lo sviluppo dei RAF dalla fotocamera (modulo Varianti RAW) esiste su Windows e macOS; su Linux il resto del modulo funziona
 - Linux (Debian/Ubuntu): `sudo apt install build-essential libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev`
   - per le foto HEIC: `libheif1` ≥ 1.20 e `libheif-plugin-libde265` (senza, gli HEIC vengono importati con i soli metadati)
 - macOS (Apple Silicon): Xcode Command Line Tools
@@ -94,7 +94,7 @@ Le release includono, per Linux x86_64:
 - `photo-cat_<versione>_amd64.deb` per Debian/Ubuntu: `sudo apt install ./photo-cat_<versione>_amd64.deb` installa anche le dipendenze e aggiunge photo-cat al menu delle applicazioni (categoria Fotografia). Si rimuove con `sudo apt remove photo-cat`; i dati in `~/.local/share/photo-cat` restano.
 - `photo-cat-<versione>-linux-x64.tar.gz` per le altre distro: si estrae dove si vuole e si avvia `bin/photo-cat`. Servono WebKitGTK 4.1 e GTK 3 del sistema (su Debian/Ubuntu `libwebkit2gtk-4.1-0`) e glibc ≥ 2.35.
 
-In entrambi i casi la decodifica HEIC usa la libheif di sistema (vedi Prerequisiti). L'AI gira su CPU: il runtime ONNX per Linux è incluso. Lo sviluppo dei RAF dalla fotocamera (Varianti RAW) è solo per Windows.
+In entrambi i casi la decodifica HEIC usa la libheif di sistema (vedi Prerequisiti). L'AI gira su CPU: il runtime ONNX per Linux è incluso. Lo sviluppo dei RAF dalla fotocamera (Varianti RAW) è solo per Windows e macOS.
 
 Verifica del download: `sha256sum -c <file>.sha256` nella cartella del file.
 
@@ -107,7 +107,7 @@ La build locale (`make build` su un Mac arm64) produce in `target/release/dist/`
 
 Per pubblicarli sulla release GitHub della stessa versione (dopo `make release` / CI Windows+Linux): `make publish-mac`. Non passa da CI.
 
-Lo sviluppo dei RAF dalla fotocamera non è disponibile su macOS (né su Linux): il resto del modulo Varianti RAW funziona.
+Lo sviluppo dei RAF dalla fotocamera (Varianti RAW) funziona anche su macOS: si collega la Fujifilm in USB RAW CONV./BACKUP RESTORE, senza driver. Se Foto o Acquisizione Immagine tengono la fotocamera, photo-cat chiede al servizio di sistema `ptpcamerad` di rilasciarla e riprova; se resta occupata, chiudere quei programmi e X RAW Studio.
 
 Il DMG usa una firma ad-hoc (non Developer ID / notarizzazione). Al primo avvio macOS chiede di autorizzare un’app di uno sviluppatore non identificato: tasto destro › Apri, oppure Impostazioni di sistema › Privacy e sicurezza › Apri comunque. Se compare «è danneggiata», è una build senza firma del bundle: rifare `make build` / `make publish-mac` con la versione corrente.
 

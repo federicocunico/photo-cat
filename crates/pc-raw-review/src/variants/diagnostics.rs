@@ -339,6 +339,18 @@ fn running_conflicts() -> Vec<String> {
     }
 }
 
+/// Su macOS: i nomi dei processi in esecuzione, uno per riga (`ps -axco command`).
+#[cfg(target_os = "macos")]
+fn running_conflicts() -> Vec<String> {
+    let output = std::process::Command::new("/bin/ps")
+        .args(["-axco", "command"])
+        .output();
+    match output {
+        Ok(out) => find_conflicts(&String::from_utf8_lossy(&out.stdout)),
+        Err(_) => Vec::new(),
+    }
+}
+
 // ---------------------------------------------------------------- backend
 
 /// Difetto simulato dalla fotocamera finta (prove manuali e test).
@@ -410,10 +422,10 @@ pub type Opener = StdArc<dyn Fn() -> Result<Option<Cam>, PtpError> + Send + Sync
 /// Da dove viene la fotocamera.
 #[derive(Clone)]
 pub enum CameraBackend {
-    /// Nessuna fotocamera su questa piattaforma (Linux e macOS senza simulatore).
+    /// Nessuna fotocamera su questa piattaforma (Linux senza simulatore).
     Unavailable,
-    /// Fotocamera reale, tramite Windows Portable Devices.
-    #[cfg(windows)]
+    /// Fotocamera reale: Windows Portable Devices su Windows, PTP su USB su macOS.
+    #[cfg(any(windows, target_os = "macos"))]
     Real,
     /// Fotocamera simulata (feature `fake-camera`).
     #[cfg(any(test, feature = "fake-camera"))]
@@ -423,26 +435,26 @@ pub enum CameraBackend {
     Custom(Opener),
 }
 
-pub const UNAVAILABLE_MESSAGE: &str = "Disponibile solo su Windows";
+pub const UNAVAILABLE_MESSAGE: &str = "Disponibile solo su Windows e macOS";
 
 impl CameraBackend {
-    /// Il backend adatto a questa build: la fotocamera reale su Windows; con la feature
-    /// `fake-camera` quella simulata (su Windows solo con `PHOTOCAT_FAKE_CAMERA=1`, altrove
-    /// sempre); altrimenti nessuna.
+    /// Il backend adatto a questa build: la fotocamera reale su Windows e macOS; con la
+    /// feature `fake-camera` quella simulata (su Windows e macOS solo con
+    /// `PHOTOCAT_FAKE_CAMERA=1`, su Linux sempre); altrimenti nessuna.
     pub fn for_platform() -> Self {
         #[cfg(any(test, feature = "fake-camera"))]
         {
             let wanted = std::env::var("PHOTOCAT_FAKE_CAMERA")
                 .is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
-            if wanted || !cfg!(windows) {
+            if wanted || !cfg!(any(windows, target_os = "macos")) {
                 return Self::Simulated(SimConfig::from_env());
             }
         }
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "macos"))]
         {
             Self::Real
         }
-        #[cfg(not(windows))]
+        #[cfg(not(any(windows, target_os = "macos")))]
         {
             Self::Unavailable
         }
@@ -465,7 +477,7 @@ impl CameraBackend {
     pub fn open(&self) -> Result<Option<Cam>, PtpError> {
         match self {
             Self::Unavailable => Ok(None),
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "macos"))]
             Self::Real => open_real(),
             #[cfg(any(test, feature = "fake-camera"))]
             Self::Simulated(config) => open_sim(config),
@@ -483,6 +495,8 @@ impl CameraBackend {
                 .into_iter()
                 .find(|d| d.is_fujifilm())
                 .map(|d| d.friendly_name)),
+            #[cfg(target_os = "macos")]
+            Self::Real => Ok(crate::camera::usb::find_fujifilm()?.map(|d| d.friendly_name())),
             #[cfg(any(test, feature = "fake-camera"))]
             Self::Simulated(config) => {
                 Ok((config.fault != SimFault::Absent).then(|| "X-T5 (simulata)".to_string()))
@@ -494,7 +508,7 @@ impl CameraBackend {
 
     fn conflicting_software(&self) -> Vec<String> {
         match self {
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "macos"))]
             Self::Real => running_conflicts(),
             _ => Vec::new(),
         }
@@ -536,6 +550,16 @@ fn open_real() -> Result<Option<Cam>, PtpError> {
         return Ok(None);
     };
     let transport = WpdTransport::open(&device.id)?;
+    Ok(Some(FujiCamera::new(Box::new(transport))))
+}
+
+#[cfg(target_os = "macos")]
+fn open_real() -> Result<Option<Cam>, PtpError> {
+    use crate::camera::usb::{find_fujifilm, UsbTransport};
+    let Some(device) = find_fujifilm()? else {
+        return Ok(None);
+    };
+    let transport = UsbTransport::open(&device)?;
     Ok(Some(FujiCamera::new(Box::new(transport))))
 }
 

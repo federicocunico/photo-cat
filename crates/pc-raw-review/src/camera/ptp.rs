@@ -115,6 +115,9 @@ impl PtpError {
     pub fn hint(&self) -> &'static str {
         match self {
             PtpError::Disconnected => "Controlla il cavo USB, accendi la fotocamera e riprova.",
+            PtpError::Busy if cfg!(target_os = "macos") => {
+                "Chiudi X RAW Studio, Foto, Acquisizione Immagine e gli altri programmi che usano la fotocamera, poi riprova."
+            }
             PtpError::Busy => {
                 "Chiudi X RAW Studio e gli altri programmi che usano la fotocamera, poi riprova."
             }

@@ -5,13 +5,14 @@
 //! - `ptp`, `profile`, `banks`, `fuji`: protocollo, profilo di conversione,
 //!   banchi custom e flusso di conversione. Non usano API di sistema e si
 //!   compilano e si testano su ogni piattaforma (Linux compreso).
-//! - `wpd`: trasporto reale, solo `cfg(windows)`.
+//! - `wpd`: trasporto reale su Windows (Windows Portable Devices).
+//! - `usb`: trasporto reale su macOS (PTP diretto su USB tramite libusb).
 //! - `sim`: fotocamera simulata (sostituisce `FUJIVIEW_FAKE_CAMERA`); presente
 //!   con la feature `fake-camera` su ogni piattaforma e nei test del crate,
 //!   dove serve ai test di `fuji`.
 //!
-//! Su Linux e macOS non esiste quindi un trasporto reale: lo sviluppo dalla
-//! fotocamera è disponibile solo con il simulatore (vedi spec camera-connection).
+//! Su Linux non esiste un trasporto reale: lo sviluppo dalla fotocamera è
+//! disponibile solo con il simulatore (vedi spec camera-connection).
 
 pub mod banks;
 pub mod fuji;
@@ -19,6 +20,8 @@ pub mod profile;
 pub mod ptp;
 #[cfg(any(test, feature = "fake-camera"))]
 pub mod sim;
+#[cfg(target_os = "macos")]
+pub mod usb;
 #[cfg(windows)]
 pub mod wpd;
 

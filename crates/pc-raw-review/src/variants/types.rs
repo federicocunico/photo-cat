@@ -23,7 +23,7 @@ pub enum CameraState {
 #[serde(rename_all = "camelCase")]
 pub struct CameraStatus {
     /// `false` dove lo sviluppo dalla fotocamera non esiste (Linux e macOS, senza simulatore):
-    /// `message` dice "Disponibile solo su Windows".
+    /// `message` dice "Disponibile solo su Windows e macOS".
     pub available: bool,
     pub state: CameraState,
     pub model: Option<String>,
